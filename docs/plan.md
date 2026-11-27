@@ -1,0 +1,96 @@
+# Public Holiday Planner — Project Plan
+
+## 1. Initial Idea
+- **Problem:** It is hard to quickly see how public holidays align with weekends across a year when planning time off.
+- **Intended Users:** Anyone planning personal breaks within a supported country.
+- **Goals:** Combine public holidays from the Nager.Date API with locally saved personal leave days to highlight connected multi-day breaks.
+- **Why selected:** Clear scope, free no-auth public API, and good practice with dates, `localStorage`, and responsive Material UI layouts.
+
+## 2. Scope
+- **Must-have:**
+  - Select a supported country and year.
+  - Display public holidays grouped by month with the day of the week.
+  - Add and delete personal leave days with optional notes (saved in `localStorage`).
+  - Highlight continuous break sequences connecting weekends, public holidays, and personal leave.
+  - Responsive Material UI interface with a custom theme, accessible labels, and loading/empty/error states.
+- **Deliberately left out:**
+  - Authentication, backend database, employee scheduling, editing existing leave items, and calendar export.
+
+## 3. User Journey
+1. User opens `/` (Planner) and selects a country (default: Romania) and year.
+2. App fetches public holidays and displays them grouped by month with each weekday.
+3. User goes to `/leave` (My Leave), enters a date and optional note, and saves personal leave days.
+4. User goes to `/breaks` (Long Breaks) to view detected break sequences combining weekends, holidays, and leave days.
+5. Refreshing the page preserves all saved leave days via `localStorage`.
+
+## 4. Application Structure
+- **Routes (3 main routes + 404):**
+  - `/` — `PlannerPage`: Country/year selectors and holidays grouped by month.
+  - `/leave` — `LeavePage`: Controlled form with validation and list of saved leave days (add & delete).
+  - `/breaks` — `BreaksPage`: Highlighted sequences connecting weekends, holidays, and leave.
+  - `*` — `NotFoundPage`: 404 page with a button back to `/`.
+- **Reusable Components:** `Navbar`, `MonthHolidayGroup`, `HolidayCard`, `LeaveForm`, `LeaveList`, `BreakCard`, `StatusFeedback`.
+- **Shared State:** `PlannerContext` (selected country, year, fetched holidays, loading/error state, and leave days).
+- **Custom Hooks:** `useLocalStorage` and `useHolidays` (with `AbortController`).
+
+## 5. Data Model
+- **Holiday (Nager.Date API):**
+  ```json
+  {
+    "date": "2026-05-01",
+    "localName": "Ziua Muncii",
+    "name": "Labour Day",
+    "countryCode": "RO"
+  }
+  ```
+- **Personal Leave Day (`localStorage`):**
+  ```json
+  {
+    "id": "1730000000000",
+    "date": "2026-05-04",
+    "note": "Extended May Day weekend"
+  }
+  ```
+- **Validation Rules:** Date is required (`YYYY-MM-DD`) and cannot duplicate an existing leave date; note is optional (max 120 characters).
+
+## 6. Data Source
+- **Public API:** [Nager.Date API](https://date.nager.at/)
+  - `GET [https://date.nager.at/api/v3/AvailableCountries](https://date.nager.at/api/v3/AvailableCountries)`
+  - `GET [https://date.nager.at/api/v3/PublicHolidays/](https://date.nager.at/api/v3/PublicHolidays/){year}/{countryCode}`
+- **Local Persistence:** `localStorage` key `holiday_planner_leave_days`.
+- **States:** Loading spinner while fetching, error alert with retry on failure, empty state when no leave days or breaks exist.
+
+## 7. Interface Plan
+- **Library:** Material UI (MUI) with a custom theme (`src/theme/theme.js`).
+- **Components:** `AppBar`, `Drawer` (mobile menu), `Container`, `Grid`, `Card`, `Chip`, `TextField`, `Select`, `Button`, `Alert`, `CircularProgress`.
+- **Responsive Design:** Single column on mobile (`xs`), multi-column cards on tablet/desktop (`sm`/`md`).
+
+## 8. Accessibility Plan
+- Semantic landmarks (`<header>`, `<nav>`, `<main>`).
+- Explicit labels on all inputs (`InputLabel`, `TextField label`).
+- Keyboard navigation (`Tab`, `Enter`, `Escape` on mobile menu).
+- Clear validation feedback via `error` and `helperText`.
+
+## 9. Testing Plan
+- Switch countries/years quickly and verify `AbortController` prevents stale data.
+- Submit empty or duplicate leave dates and verify validation blocks submission.
+- Refresh page and verify `localStorage` restores saved leave days.
+- Verify break detection across month boundaries and check invalid routes render the 404 page.
+- Verify `npm run build` succeeds with no console errors.
+
+## 10. Task Breakdown
+1. Project setup, folder structure, and `docs/plan.md`.
+2. Theme configuration, React Router setup, and responsive `Navbar`.
+3. Nager.Date API service and `useLocalStorage` + `useHolidays` hooks.
+4. `PlannerContext` for shared state.
+5. `PlannerPage` (country/year selection + holidays grouped by month).
+6. `LeavePage` (controlled form, validation, add/delete).
+7. Break-detection utility and `BreaksPage`.
+8. `NotFoundPage`, accessibility check, and `README.md`.
+9. Final testing, screenshots, and `npm run build` check.
+
+## 11. Changes During Development
+*(To be updated if decisions change during implementation.)*
+
+## 12. Completion Evidence
+*(To be completed at the end with desktop and mobile screenshots and a short reflection.)*
