@@ -29,7 +29,8 @@
   - `/leave` — `LeavePage`: Controlled form with validation and list of saved leave days (add & delete).
   - `/breaks` — `BreaksPage`: Highlighted sequences connecting weekends, holidays, and leave.
   - `*` — `NotFoundPage`: 404 page with a button back to `/`.
-- **Reusable Components:** `Navbar`, `MonthHolidayGroup`, `HolidayCard`, `LeaveForm`, `LeaveList`, `BreakCard`, `StatusFeedback`.
+- **Reusable Components:** `Navbar`, `MonthHolidayCard`, `LeaveForm`, `LeaveList`, `BreakCard`, `StatusFeedback`.
+- **Utilities:** `dateUtils.js` (timezone-safe ISO date parsing, holiday deduplication, month grouping) and `breaksUtils.js` (consecutive long-break detection and bridge-day suggestions).
 - **Shared State:** `PlannerContext` (selected country, year, fetched holidays, loading/error state, and leave days).
 - **Custom Hooks:** `useLocalStorage` and `useHolidays` (with `AbortController`).
 
@@ -55,8 +56,8 @@
 
 ## 6. Data Source
 - **Public API:** [Nager.Date API](https://date.nager.at/)
-  - `GET [https://date.nager.at/api/v3/AvailableCountries](https://date.nager.at/api/v3/AvailableCountries)`
-  - `GET [https://date.nager.at/api/v3/PublicHolidays/](https://date.nager.at/api/v3/PublicHolidays/){year}/{countryCode}`
+  - `GET https://date.nager.at/api/v3/AvailableCountries`
+  - `GET https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}`
 - **Local Persistence:** `localStorage` key `holiday_planner_leave_days`.
 - **States:** Loading spinner while fetching, error alert with retry on failure, empty state when no leave days or breaks exist.
 
@@ -85,6 +86,7 @@
 - Explicit labels on all inputs (`InputLabel`, `TextField label`).
 - Keyboard navigation (`Tab`, `Enter`, `Escape` on mobile menu).
 - Clear validation feedback via `error` and `helperText`.
+- Screen-reader attributes: `role="status"` / `aria-live="polite"` on loading feedback and descriptive `aria-label` attributes on icon buttons (mobile menu toggle and delete leave button).
 
 ## 9. Testing Plan
 - Switch countries/years quickly and verify `AbortController` prevents stale data.
@@ -105,7 +107,15 @@
 9. Final testing, screenshots, and `npm run build` check.
 
 ## 11. Changes During Development
+- **Component consolidation:** Combined the initially planned `MonthHolidayGroup` and `HolidayCard` into a single `MonthHolidayCard` component for a cleaner, more minimalist layout.
 - **Step 5 – Deduplicating overlapping public holidays:** While testing real 2026 data for Romania, June 1 appeared twice in the Nager.Date API response (*Children's Day* and *Whit Monday*), which inflated the total and weekday day-off counts. Added `mergeHolidaysByDate` in `src/utils/dateUtils.js` so overlapping holidays on the same calendar date are grouped under a single day entry and counted once in summary statistics.
+- **Step 5 – Forward-looking year range:** Adjusted the year selector to start from the current year (`2026+`) rather than including past years, matching the forward-planning purpose of the app.
+- **Step 7 – Smart Bridge Suggestions:** Extended `BreaksPage` with `findBridgeOpportunities` (`src/utils/breaksUtils.js`) to detect single working days between days off and let users add them as personal leave with one click.
+- **UI Redesign:** Replaced the default Material UI look with a custom minimalist Deep Burgundy (`#5E1D28`) and Warm Beige (`#F4EFE6`) theme, flat `1px` outlined surfaces, and unified `DM Sans` typography across all pages.
 
 ## 12. Completion Evidence
-*(To be completed at the end with desktop and mobile screenshots and a short reflection.)*
+### Short Reflection
+- Building the planner with real API data highlighted practical edge cases early—most notably overlapping holidays on the same calendar date and timezone shifts when parsing `YYYY-MM-DD` strings in JavaScript.
+- Separating pure date/break algorithms (`src/utils/`) from React components and centralizing state in `PlannerContext` kept each page concise and easy to test.
+- Moving from the default Material UI theme to a restrained burgundy-and-beige palette with `DM Sans` significantly improved readability and visual cohesion.
+- Verified with `npm run build` (clean production bundle) and manual checks across desktop and mobile viewports.
