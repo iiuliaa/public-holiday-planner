@@ -62,8 +62,23 @@
 
 ## 7. Interface Plan
 - **Library:** Material UI (MUI) with a custom theme (`src/theme/theme.js`).
-- **Components:** `AppBar`, `Drawer` (mobile menu), `Container`, `Grid`, `Card`, `Chip`, `TextField`, `Select`, `Button`, `Alert`, `CircularProgress`.
-- **Responsive Design:** Single column on mobile (`xs`), multi-column cards on tablet/desktop (`sm`/`md`).
+- **Components:** `AppBar`, `Drawer` (mobile menu), `Container`, `Box` (CSS Grid), `Paper`, `Stack`, `Card`, `Chip`, `TextField`, `Select`, `Button`, `Alert`, `CircularProgress`.
+- **Responsive Design:** Single column on mobile (`xs`), 2 columns on tablet (`sm`), and 2–3 column card grids on desktop (`md`).
+- **Visual Style:** Minimalist layout with `1px` borders, flat outlined surfaces, and clean typography.
+- **Color Palette:** Deep Burgundy (`#5E1D28`), Soft Burgundy Tint (`#F0E4E6`), Warm Beige Background (`#F4EFE6`), Cream Surface (`#FAF7F2`), Sand Borders (`#E2D9CC`), Espresso Text (`#241A1C`), Muted Taupe (`#756865`).
+- **Typography:** `DM Sans` (loaded via Google Fonts in `index.html`).
+
+### UI Mockups (Canva)
+
+#### Planner Page (`/`)
+![Public Holiday Planner Mockup](./design/planner-page.png)
+
+#### My Leave Page (`/leave`)
+![My Leave Mockup](./design/leave-page.png)
+
+#### Long Breaks Page (`/breaks`)
+![Long Breaks Mockup](./design/breaks-page.png)
+
 
 ## 8. Accessibility Plan
 - Semantic landmarks (`<header>`, `<nav>`, `<main>`).
