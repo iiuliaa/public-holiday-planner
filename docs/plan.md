@@ -90,7 +90,7 @@
 9. Final testing, screenshots, and `npm run build` check.
 
 ## 11. Changes During Development
-*(To be updated if decisions change during implementation.)*
+- **Step 5 – Deduplicating overlapping public holidays:** While testing real 2026 data for Romania, June 1 appeared twice in the Nager.Date API response (*Children's Day* and *Whit Monday*), which inflated the total and weekday day-off counts. Added `mergeHolidaysByDate` in `src/utils/dateUtils.js` so overlapping holidays on the same calendar date are grouped under a single day entry and counted once in summary statistics.
 
 ## 12. Completion Evidence
 *(To be completed at the end with desktop and mobile screenshots and a short reflection.)*
