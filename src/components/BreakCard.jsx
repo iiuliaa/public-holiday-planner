@@ -3,16 +3,30 @@ import {
   CardContent,
   Typography,
   Box,
-  Chip,
   Stack,
   Divider,
 } from '@mui/material';
 import { formatReadableDate } from '../utils/dateUtils';
 
 const TYPE_STYLES = {
-  holiday: { label: 'Public Holiday', color: 'primary', variant: 'filled' },
-  leave: { label: 'My Leave', color: 'secondary', variant: 'filled' },
-  weekend: { label: 'Weekend', color: 'default', variant: 'outlined' },
+  holiday: {
+    label: 'Holiday',
+    bgcolor: '#5E1D28',
+    color: '#FAF7F2',
+    border: 'none',
+  },
+  leave: {
+    label: 'My Leave',
+    bgcolor: '#F0E4E6',
+    color: '#5E1D28',
+    border: '1px solid #D6BFC3',
+  },
+  weekend: {
+    label: 'Weekend',
+    bgcolor: 'transparent',
+    color: '#756865',
+    border: '1px solid #E2D9CC',
+  },
 };
 
 export default function BreakCard({ breakItem }) {
@@ -30,16 +44,16 @@ export default function BreakCard({ breakItem }) {
       <Box
         sx={{
           px: 2.5,
-          py: 1.75,
+          pt: 2.25,
+          pb: 1.5,
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
           gap: 1.5,
-          bgcolor: 'action.hover',
         }}
       >
         <Box>
-          <Typography variant="subtitle1" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontSize: '1.08rem', color: 'text.primary' }}>
             {formatReadableDate(startDate)} — {formatReadableDate(endDate)}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
@@ -49,24 +63,33 @@ export default function BreakCard({ breakItem }) {
               </Typography>
             )}
             {leaveCount > 0 && (
-              <Typography variant="caption" color="secondary.main" fontWeight={600}>
+              <Typography variant="caption" color="primary.main" fontWeight={600}>
                 • {leaveCount} leave {leaveCount === 1 ? 'day' : 'days'}
               </Typography>
             )}
           </Stack>
         </Box>
 
-        <Chip
-          label={`${totalDays} days`}
-          color="primary"
-          sx={{ fontWeight: 700, flexShrink: 0 }}
-        />
+        <Typography
+          variant="caption"
+          sx={{
+            px: 1.25,
+            py: 0.4,
+            borderRadius: 1,
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
+            fontWeight: 600,
+            flexShrink: 0,
+          }}
+        >
+          {totalDays} days
+        </Typography>
       </Box>
 
-      <Divider />
+      <Divider sx={{ mx: 2.5 }} />
 
-      <CardContent sx={{ flexGrow: 1, p: 2 }}>
-        <Stack spacing={1}>
+      <CardContent sx={{ flexGrow: 1, px: 2.5, py: 2 }}>
+        <Stack spacing={1.25}>
           {days.map((day) => {
             const style = TYPE_STYLES[day.type];
             const detailText =
@@ -82,7 +105,6 @@ export default function BreakCard({ breakItem }) {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 1.5,
-                  py: 0.5,
                 }}
               >
                 <Box sx={{ minWidth: 0 }}>
@@ -98,13 +120,21 @@ export default function BreakCard({ breakItem }) {
                   </Typography>
                 </Box>
 
-                <Chip
-                  label={style.label}
-                  size="small"
-                  color={style.color}
-                  variant={style.variant}
-                  sx={{ flexShrink: 0 }}
-                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    px: 1,
+                    py: 0.25,
+                    borderRadius: 1,
+                    fontWeight: 500,
+                    flexShrink: 0,
+                    bgcolor: style.bgcolor,
+                    color: style.color,
+                    border: style.border,
+                  }}
+                >
+                  {style.label}
+                </Typography>
               </Box>
             );
           })}

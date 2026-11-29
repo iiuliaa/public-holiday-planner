@@ -3,7 +3,6 @@ import {
   CardContent,
   Typography,
   Box,
-  Chip,
   Divider,
   Stack,
 } from '@mui/material';
@@ -21,61 +20,61 @@ export default function MonthHolidayCard({ monthName, days }) {
       <Box
         sx={{
           px: 2.5,
-          py: 1.5,
+          pt: 2.25,
+          pb: 1.5,
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'baseline',
           justifyContent: 'space-between',
-          bgcolor: 'action.hover',
         }}
       >
-        <Typography variant="h6" component="h2" fontWeight={600}>
+        <Typography variant="h6" component="h2" sx={{ color: 'primary.main', fontSize: '1.2rem' }}>
           {monthName}
         </Typography>
-        <Chip
-          label={`${days.length} ${days.length === 1 ? 'day' : 'days'}`}
-          size="small"
-          color="primary"
-          variant="outlined"
-        />
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+            fontWeight: 600,
+          }}
+        >
+          {days.length} {days.length === 1 ? 'day' : 'days'}
+        </Typography>
       </Box>
 
-      <Divider />
+      <Divider sx={{ mx: 2.5 }} />
 
-      <CardContent sx={{ flexGrow: 1, p: 2 }}>
-        <Stack spacing={1.5} divider={<Divider flexItem />}>
+      <CardContent sx={{ flexGrow: 1, px: 2.5, py: 2 }}>
+        <Stack spacing={1.75}>
           {days.map((day) => (
             <Box
               key={day.date}
               sx={{
                 display: 'flex',
-                alignItems: 'flex-start',
+                alignItems: 'baseline',
                 justifyContent: 'space-between',
                 gap: 1.5,
               }}
             >
-              <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', minWidth: 0 }}>
-                <Box
+              <Box sx={{ display: 'flex', gap: 1.75, alignItems: 'baseline', minWidth: 0 }}>
+                <Typography
                   sx={{
-                    minWidth: 36,
-                    height: 36,
-                    borderRadius: 1.5,
-                    bgcolor: day.isWeekend ? 'grey.200' : 'primary.main',
-                    color: day.isWeekend ? 'text.secondary' : 'primary.contrastText',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    minWidth: 24,
                     fontWeight: 700,
                     fontSize: '0.95rem',
+                    fontVariantNumeric: 'tabular-nums',
+                    color: day.isWeekend ? 'text.secondary' : 'primary.main',
                     flexShrink: 0,
                   }}
                 >
-                  {day.dayOfMonth}
-                </Box>
+                  {String(day.dayOfMonth).padStart(2, '0')}
+                </Typography>
 
-                <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+                <Stack spacing={0.5} sx={{ minWidth: 0 }}>
                   {day.entries.map((entry) => (
                     <Box key={entry.name}>
-                      <Typography variant="body1" fontWeight={600} sx={{ lineHeight: 1.3 }}>
+                      <Typography variant="body2" fontWeight={600} sx={{ lineHeight: 1.35 }}>
                         {entry.name}
                       </Typography>
                       {entry.localName && entry.localName !== entry.name && (
@@ -88,13 +87,22 @@ export default function MonthHolidayCard({ monthName, days }) {
                 </Stack>
               </Box>
 
-              <Chip
-                label={day.weekday}
-                size="small"
-                color={day.isWeekend ? 'default' : 'secondary'}
-                variant={day.isWeekend ? 'outlined' : 'filled'}
-                sx={{ flexShrink: 0 }}
-              />
+              <Typography
+                variant="caption"
+                sx={{
+                  px: 1,
+                  py: 0.25,
+                  borderRadius: 1,
+                  flexShrink: 0,
+                  fontWeight: 500,
+                  bgcolor: day.isWeekend ? 'transparent' : 'primary.light',
+                  color: day.isWeekend ? 'text.secondary' : 'primary.main',
+                  border: day.isWeekend ? '1px solid' : 'none',
+                  borderColor: 'divider',
+                }}
+              >
+                {day.weekday.slice(0, 3)}
+              </Typography>
             </Box>
           ))}
         </Stack>
