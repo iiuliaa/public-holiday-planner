@@ -18,10 +18,10 @@
 
 ## 3. User Journey
 1. User opens `/` (Planner) and selects a country (default: Romania) and year.
-2. App fetches public holidays and displays them grouped by month with each weekday.
+2. Browse the public holidays grouped by month and check how many fall on weekdays vs. weekends.
 3. User goes to `/leave` (My Leave), enters a date and optional note, and saves personal leave days.
 4. User goes to `/breaks` (Long Breaks) to view detected break sequences combining weekends, holidays, and leave days.
-5. Refreshing the page preserves all saved leave days via `localStorage`.
+5. Reload the page and keep all previously saved leave days via `localStorage`.
 
 ## 4. Application Structure
 - **Routes (3 main routes + 404):**
@@ -65,8 +65,8 @@
 - **Library:** Material UI (MUI) with a custom theme (`src/theme/theme.js`).
 - **Components:** `AppBar`, `Drawer` (mobile menu), `Container`, `Box` (CSS Grid), `Paper`, `Stack`, `Card`, `Chip`, `TextField`, `Select`, `Button`, `Alert`, `CircularProgress`.
 - **Responsive Design:** Single column on mobile (`xs`), 2 columns on tablet (`sm`), and 2–3 column card grids on desktop (`md`).
-- **Visual Style:** Minimalist layout with `1px` borders, flat outlined surfaces, and clean typography.
-- **Color Palette:** Deep Burgundy (`#5E1D28`), Soft Burgundy Tint (`#F0E4E6`), Warm Beige Background (`#F4EFE6`), Cream Surface (`#FAF7F2`), Sand Borders (`#E2D9CC`), Espresso Text (`#241A1C`), Muted Taupe (`#756865`).
+- **Visual Style:** Simple layout with thin `1px` borders and no heavy drop shadows.
+- **Color Palette:** Dark burgundy (`#5E1D28`), light burgundy (`#F0E4E6`), light beige background (`#F4EFE6`), off-white cards (`#FAF7F2`), borders (`#E2D9CC`), dark text (`#241A1C`), secondary text (`#756865`).
 - **Typography:** `DM Sans` (loaded via Google Fonts in `index.html`).
 
 ### UI Mockups (Canva)
@@ -104,18 +104,15 @@
 6. `LeavePage` (controlled form, validation, add/delete).
 7. Break-detection utility and `BreaksPage`.
 8. `NotFoundPage`, accessibility check, and `README.md`.
-9. Final testing, screenshots, and `npm run build` check.
+9. Final testing, and `npm run build` check.
 
 ## 11. Changes During Development
-- **Component consolidation:** Combined the initially planned `MonthHolidayGroup` and `HolidayCard` into a single `MonthHolidayCard` component for a cleaner, more minimalist layout.
-- **Step 5 – Deduplicating overlapping public holidays:** While testing real 2026 data for Romania, June 1 appeared twice in the Nager.Date API response (*Children's Day* and *Whit Monday*), which inflated the total and weekday day-off counts. Added `mergeHolidaysByDate` in `src/utils/dateUtils.js` so overlapping holidays on the same calendar date are grouped under a single day entry and counted once in summary statistics.
-- **Step 5 – Forward-looking year range:** Adjusted the year selector to start from the current year (`2026+`) rather than including past years, matching the forward-planning purpose of the app.
-- **Step 7 – Smart Bridge Suggestions:** Extended `BreaksPage` with `findBridgeOpportunities` (`src/utils/breaksUtils.js`) to detect single working days between days off and let users add them as personal leave with one click.
-- **UI Redesign:** Replaced the default Material UI look with a custom minimalist Deep Burgundy (`#5E1D28`) and Warm Beige (`#F4EFE6`) theme, flat `1px` outlined surfaces, and unified `DM Sans` typography across all pages.
+- **Merged holiday card components:** Combined `MonthHolidayGroup` and `HolidayCard` into a single `MonthHolidayCard` component because it made the layout simpler.
+- **Step 5 - Duplicate holiday dates:** While testing 2026 data for Romania, June 1 appeared twice in the API response (*Children's Day* and *Whit Monday*), which made the total and weekday counts wrong. I added `mergeHolidaysByDate` in `src/utils/dateUtils.js` so holidays on the same day are grouped together and counted once.
+- **Step 5 - Year selector range:** Limited the year dropdown to start from 2026 instead of showing past years, since the app is meant for planning upcoming time off.
+- **Step 7 - Bridge day suggestions:** Added `findBridgeOpportunities` in `src/utils/breaksUtils.js` and a suggestions box on `BreaksPage` to show single working days between days off and let the user add them with one click.
+- **Theme and font changes:** Replaced the default Material UI colors with a burgundy and beige theme and switched to `DM Sans` across the whole app.
 
 ## 12. Completion Evidence
 ### Short Reflection
-- Building the planner with real API data highlighted practical edge cases early—most notably overlapping holidays on the same calendar date and timezone shifts when parsing `YYYY-MM-DD` strings in JavaScript.
-- Separating pure date/break algorithms (`src/utils/`) from React components and centralizing state in `PlannerContext` kept each page concise and easy to test.
-- Moving from the default Material UI theme to a restrained burgundy-and-beige palette with `DM Sans` significantly improved readability and visual cohesion.
-- Verified with `npm run build` (clean production bundle) and manual checks across desktop and mobile viewports.
+Testing with real API data showed a few issues I didn't expect at first, mainly duplicate dates like June 1 in Romania and timezone bugs when parsing `YYYY-MM-DD` strings directly with `new Date()`. Moving the date and break logic into `src/utils/` and keeping shared state in `PlannerContext` made the pages much easier to manage and debug. Customizing the MUI theme (colors, borders, and font) also made the app look much cleaner than the default setup. I tested the app on desktop and mobile views and checked that `npm run build` finishes without errors.

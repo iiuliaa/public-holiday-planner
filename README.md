@@ -1,6 +1,6 @@
 # Public Holiday Planner
 
-A minimalist React web application for exploring official public holidays by country and year, managing personal leave days, and automatically identifying long breaks and smart bridge-day opportunities.
+A React web app for checking official public holidays by country and year, tracking personal leave days, and finding longer breaks and bridge-day options.
 
 ## Features
 
@@ -11,7 +11,7 @@ A minimalist React web application for exploring official public holidays by cou
   - Responsive layout with loading, error (with retry), and empty states.
 - **Personal Leave Management (`/leave`):**
   - Controlled form with validation (required date, duplicate prevention, 120-character note limit).
-  - Contextual alerts when a selected date already falls on a weekend or public holiday.
+  - Shows an alert when a selected date already falls on a weekend or public holiday.
   - Persistent storage via `localStorage` so planned leave days remain saved across page reloads.
 - **Long Breaks & Smart Bridge Suggestions (`/breaks`):**
   - Automatically combines weekends, public holidays, and personal leave days to detect stretches of **3 or more consecutive days off**.
@@ -21,7 +21,7 @@ A minimalist React web application for exploring official public holidays by cou
 
 - **Framework:** React (Vite)
 - **Routing:** React Router (`react-router-dom`)
-- **UI Library:** Material UI (`@mui/material`, `@mui/icons-material`) with a custom minimalist theme (Deep Burgundy `#5E1D28`, Warm Beige `#F4EFE6`, `DM Sans` typography)
+- **UI Library:** Material UI (`@mui/material`, `@mui/icons-material`) with a custom burgundy and beige theme and `DM Sans` font
 - **State Management:** React Context (`PlannerContext`) + `localStorage`
 - **External API:** Nager.Date API v3 (`AvailableCountries`, `PublicHolidays`)
 
@@ -35,9 +35,36 @@ public-holiday-planner/
 ├── src/
 │   ├── components/      # Navbar, MonthHolidayCard, BreakCard, LeaveForm, LeaveList, StatusFeedback
 │   ├── context/         # PlannerContext (shared country, year, holidays, and leave state)
-│   ├── pages/           # PlannerPage, LeavePage, BreaksPage
+│   ├── pages/           # PlannerPage, LeavePage, BreaksPage, NotFoundPage
 │   ├── theme/           # Custom MUI theme (theme.js)
 │   ├── utils/           # Pure date and break-calculation utilities (dateUtils.js, breaksUtils.js)
 │   └── ...              # API module (holidayApi.js), custom hooks, App.jsx, main.jsx
 ├── index.html
 └── package.json
+```
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. Build for production:
+   ```bash
+   npm run build
+   ```
+
+4. Preview the production build:
+   ```bash
+   npm run preview
+   ```
+
+## Documentation
+
+The project plan, UI mockups, and notes on changes made during development are in [`docs/plan.md`](./docs/plan.md).
