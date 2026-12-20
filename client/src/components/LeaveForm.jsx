@@ -10,12 +10,19 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import { isWeekendDate } from '../utils/dateUtils';
 
-const MAX_NOTE_LENGTH = 120;
+const MAX_NOTE_LENGTH = 200;
 
-export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
+export default function LeaveForm({
+  year,
+  existingDates,
+  holidayDates,
+  saving = false,
+  onAddLeave,
+}) {
   const [date, setDate] = useState('');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState(null);
 
   const isSelectedWeekend = date ? isWeekendDate(date) : false;
   const isSelectedHoliday = date ? holidayDates.has(date) : false;
@@ -25,6 +32,8 @@ export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
 
     if (!date) {
       nextErrors.date = 'Please select a date.';
+    } else if (!date.startsWith(`${year}-`)) {
+      nextErrors.date = `Please select a date in ${year}.`;
     } else if (existingDates.has(date)) {
       nextErrors.date = 'This date is already in your leave list.';
     }
@@ -37,14 +46,19 @@ export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
     return Object.keys(nextErrors).length === 0;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
 
-    onAddLeave({ date, note: note.trim() });
-    setDate('');
-    setNote('');
-    setErrors({});
+    const result = await onAddLeave({ date, note: note.trim() });
+    if (result?.ok) {
+      setDate('');
+      setNote('');
+      setErrors({});
+    } else if (result?.error) {
+      setSubmitError(result.error);
+    }
   }
 
   return (
@@ -53,10 +67,12 @@ export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
         Add a Leave Day
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-        Pick a day you plan to take off. Your entries are saved automatically in this browser.
+        Pick a day you plan to take off in {year}. Entries are saved to your database plan.
       </Typography>
 
       <Stack component="form" onSubmit={handleSubmit} spacing={2.5} noValidate>
+        {submitError && <Alert severity="error">{submitError}</Alert>}
+
         <TextField
           id="leave-date"
           label="Date"
@@ -69,9 +85,13 @@ export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
             if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
           }}
           error={Boolean(errors.date)}
-          helperText={errors.date || 'Select a date in YYYY-MM-DD format'}
+          helperText={errors.date || `Select a date in ${year} (YYYY-MM-DD)`}
           slotProps={{
             inputLabel: { shrink: true },
+            htmlInput: {
+              min: `${year}-01-01`,
+              max: `${year}-12-31`,
+            },
           }}
         />
 
@@ -106,8 +126,9 @@ export default function LeaveForm({ existingDates, holidayDates, onAddLeave }) {
           variant="contained"
           size="large"
           startIcon={<AddIcon />}
+          disabled={saving}
         >
-          Add Leave Day
+          {saving ? 'Saving...' : 'Add Leave Day'}
         </Button>
       </Stack>
     </Paper>

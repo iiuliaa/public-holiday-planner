@@ -1,29 +1,31 @@
-const BASE_URL = 'https://date.nager.at/api/v3';
+import { apiRequest } from './apiClient';
 
 export async function fetchAvailableCountries(signal) {
-  const response = await fetch(`${BASE_URL}/AvailableCountries`, { signal });
-
-  if (!response.ok) {
-    throw new Error(`Failed to load countries (status ${response.status})`);
-  }
-
-  const data = await response.json();
-  return data.sort((a, b) => a.name.localeCompare(b.name));
+  const data = await apiRequest('/api/countries', { signal });
+  return data.countries || [];
 }
 
-export async function fetchPublicHolidays(year, countryCode, signal) {
-  const response = await fetch(
-    `${BASE_URL}/PublicHolidays/${year}/${countryCode}`,
-    { signal }
-  );
+export async function fetchPublicHolidays(
+  year,
+  countryCode,
+  signal,
+  { refresh = false } = {}
+) {
+  const params = new URLSearchParams({
+    country: countryCode,
+    year: String(year),
+  });
 
-  if (response.status === 204) {
-    return [];
+  if (refresh) {
+    params.set('refresh', 'true');
   }
 
-  if (!response.ok) {
-    throw new Error(`Failed to load holidays (status ${response.status})`);
-  }
+  const data = await apiRequest(`/api/holidays?${params.toString()}`, {
+    signal,
+  });
 
-  return response.json();
+  return (data.holidays || []).map((holiday) => ({
+    ...holiday,
+    global: holiday.isGlobal,
+  }));
 }
