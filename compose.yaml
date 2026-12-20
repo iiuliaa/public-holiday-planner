@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: course_user
+      POSTGRES_PASSWORD: course_password
+      POSTGRES_DB: course_project
+    ports:
+      - "5432:5432"
+    volumes:
+      - course_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course_user -d course_project"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  course_postgres_data:
