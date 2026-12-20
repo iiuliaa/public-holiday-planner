@@ -116,3 +116,121 @@
 ## 12. Completion Evidence
 ### Short Reflection
 Testing with real API data showed a few issues I didn't expect at first, mainly duplicate dates like June 1 in Romania and timezone bugs when parsing `YYYY-MM-DD` strings directly with `new Date()`. Moving the date and break logic into `src/utils/` and keeping shared state in `PlannerContext` made the pages much easier to manage and debug. Customizing the MUI theme (colors, borders, and font) also made the app look much cleaner than the default setup. I tested the app on desktop and mobile views and checked that `npm run build` finishes without errors.
+
+---
+
+## Full-Stack Extension Plan
+
+### 1. Scope and User Journey
+
+For the second part of the project, I am keeping the same React pages (`/`, `/leave`, `/breaks`, and `*`), MUI styling, and long-weekend logic, but moving the data to a local Express API and PostgreSQL database instead of `localStorage`.
+
+What will be included:
+- Creating and managing holiday plans (linked to a country and year), with basic search, filtering, sorting, and pagination.
+- Adding, editing, and deleting personal leave days inside a plan.
+- Fetching countries and public holidays from Nager.Date through the Express backend instead of directly from React, and caching holiday years in PostgreSQL.
+- Proper UI feedback for loading, empty states, validation errors, duplicates, missing items, and server errors.
+
+Out of scope: login/accounts, roles, deployment, or extra APIs. `localStorage` will no longer store leave days or holiday data.
+
+Main flow: open the app -> pick an existing plan or create a new one (for example "Romania 2026") -> load holidays from the local API -> add/edit/remove leave days on `/leave` -> check the resulting long weekends on `/breaks`.
+
+---
+
+### 2. Database Design (PostgreSQL + Prisma)
+
+Calendar dates (`date`) will use the PostgreSQL `DATE` type instead of timestamps so time zones don't shift days by one.
+
+**`plans`**
+- `id` (serial, primary key)
+- `title` (varchar 120, not null)
+- `country_code` (char 2, not null, uppercase ISO code)
+- `year` (integer, not null)
+- `notes` (text, nullable)
+- `created_at`, `updated_at` (timestamps)
+- Unique constraint on `(title, country_code, year)` and index on `(country_code, year)`.
+- Deleting a plan also deletes its leave days (`ON DELETE CASCADE`).
+
+**`leave_days`**
+- `id` (serial, primary key)
+- `plan_id` (integer, foreign key -> `plans.id`, on delete cascade)
+- `date` (date, not null)
+- `note` (varchar 200, not null, default `""`)
+- `created_at`, `updated_at` (timestamps)
+- Unique constraint on `(plan_id, date)` so the same day cannot be added twice in a plan. Indexes on `plan_id` and `date`.
+
+**`public_holidays`**
+- `id` (serial, primary key)
+- `country_code` (char 2, not null)
+- `year` (integer, not null)
+- `date` (date, not null)
+- `local_name` (varchar 160, not null)
+- `name` (varchar 160, not null)
+- `is_global` (boolean, default `true`)
+- `types` (text array)
+- `fetched_at` (timestamp)
+- Unique constraint on `(country_code, date, local_name)` so different holidays on the same date are allowed, while exact duplicates are blocked. Index on `(country_code, year)`.
+
+---
+
+### 3. API Endpoints
+
+All endpoints return JSON. Errors will use a consistent format (`{ error: { message, details? } }`).
+
+| Method | Endpoint | Input | Success | Errors |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/countries` | - | `200` list of countries | `502`, `500` |
+| `GET` | `/api/holidays` | query: `country`, `year`, optional `refresh` | `200` holidays list + source (`cache` / `api`) | `400`, `404`, `502`, `500` |
+| `GET` | `/api/plans` | query: `country`, `year`, `search`, `sortBy`, `order`, `page`, `limit` | `200` paginated plans list | `400`, `500` |
+| `POST` | `/api/plans` | body: `title`, `countryCode`, `year`, `notes?` | `201` created plan | `400`, `409`, `500` |
+| `GET` | `/api/plans/:planId` | path: `planId` | `200` plan with its leave days | `400`, `404`, `500` |
+| `PATCH` | `/api/plans/:planId` | path: `planId`, body: `title?`, `notes?` | `200` updated plan | `400`, `404`, `409`, `500` |
+| `DELETE` | `/api/plans/:planId` | path: `planId` | `204` | `400`, `404`, `500` |
+| `GET` | `/api/plans/:planId/leave-days` | path: `planId`, query: `month?`, `search?`, `order?` | `200` leave days list | `400`, `404`, `500` |
+| `POST` | `/api/plans/:planId/leave-days` | path: `planId`, body: `date`, `note?` | `201` created leave day | `400`, `404`, `409`, `500` |
+| `PATCH` | `/api/plans/:planId/leave-days/:leaveDayId` | path: `planId`, `leaveDayId`, body: `date?`, `note?` | `200` updated leave day | `400`, `404`, `409`, `500` |
+| `DELETE` | `/api/plans/:planId/leave-days/:leaveDayId` | path: `planId`, `leaveDayId` | `204` | `400`, `404`, `500` |
+
+---
+
+### 4. External API Flow (Nager.Date)
+
+1. React calls `/api/holidays?country=RO&year=2026` through the Vite proxy.
+2. Express checks if `public_holidays` already has rows for that country and year.
+3. If cached (and `refresh=true` is not requested), Express returns the rows from PostgreSQL.
+4. Otherwise, a separate helper calls Nager.Date, removes duplicate entries with the same date and local name, and writes the full year into `public_holidays` inside a Prisma transaction so we don't end up with half-saved data.
+5. If Nager.Date fails or times out, Express returns a `502` error and leaves existing database records untouched.
+
+---
+
+### 5. Validation and Error Cases
+
+- **Frontend:** basic form checks before sending requests (required fields, date format, note length) and clear error messages shown in MUI alerts/inputs.
+- **Backend:** validate IDs (positive integers), query parameters (`country`, `year`, pagination), and request bodies before querying PostgreSQL. Also check that a leave day date belongs to the same year as its plan.
+- **Error handling:** one central Express error middleware to handle invalid input (`400`), missing plans/leave days (`404`), duplicate plans or leave dates (`409`), Nager.Date failures (`502`), and unexpected DB/server errors (`500`).
+
+---
+
+### 6. UI Changes
+
+- Keep the existing layout, theme, and 3 routes.
+- Add a simple plan selector/manager so I can switch between plans, create a new one, rename it, or delete it.
+- Add an edit option for existing leave days on the `/leave` page.
+- Keep keyboard navigation, clear labels, and feedback alerts for loading and errors.
+
+---
+
+### 7. Implementation and Testing Plan
+
+Order of work:
+1. Move the existing React app into `client/`, create `server/`, and add `compose.yaml` + root scripts.
+2. Set up Prisma schema, initial migration, and seed script with a sample plan.
+3. Build the Express API (Nager.Date helper, validation, routes, error middleware).
+4. Connect React to `/api` and remove `localStorage` data persistence.
+5. Add backend tests against a separate test database (`course_project_test`) and update `README.md`.
+
+Planned backend tests:
+- Create, read, update, and delete a plan and its leave days.
+- Error responses: `400` on bad input, `404` on missing ID, `409` on duplicate leave date.
+- Filtering and pagination on `GET /api/plans`.
+- Holiday fetch with mocked Nager.Date responses (both normal response and provider error).
