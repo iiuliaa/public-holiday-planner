@@ -34,7 +34,7 @@ public-holiday-planner/
 │   ├── src/
 │   │   ├── components/  # Navbar, PlanManager, MonthHolidayCard, BreakCard, LeaveForm, LeaveList, StatusFeedback
 │   │   ├── context/     # PlannerContext (shared plans, country, year, holidays, and leave state)
-│   │   ├── hooks/       # Custom hooks (useHolidays, etc.)
+│   │   ├── hooks/       # Custom hooks (useHolidays)
 │   │   ├── pages/       # PlannerPage, LeavePage, BreaksPage, NotFoundPage
 │   │   ├── services/    # apiClient.js, holidayApi.js, plansApi.js
 │   │   ├── theme/       # Custom MUI theme (theme.js)
@@ -60,3 +60,84 @@ public-holiday-planner/
 │   └── plan.md          # Project plan, design specs, and development log
 ├── compose.yaml         # Optional PostgreSQL 19 Docker Compose setup
 └── package.json         # Root scripts (dev, build, test, install:all)
+```
+
+## Getting Started
+
+### 1. Prerequisites
+
+- Node.js 20+ and npm
+- PostgreSQL 19 running locally (or via Docker using `compose.yaml`)
+
+### 2. Install Dependencies
+
+From the repository root:
+
+```bash
+npm run install:all
+```
+
+### 3. Configure Environment Variables
+
+Copy `server/.env.example` to `server/.env` (the default credentials match `compose.yaml`):
+
+```env
+PORT=3001
+DATABASE_URL="postgresql://course_user:course_password@localhost:5432/course_project?schema=public"
+TEST_DATABASE_URL="postgresql://course_user:course_password@localhost:5432/course_project_test?schema=public"
+```
+
+If using Docker instead of a local PostgreSQL installation:
+
+```bash
+docker compose up -d
+docker compose exec postgres createdb -U course_user course_project_test
+```
+
+### 4. Set Up the Database
+
+Run migrations, generate the Prisma client, and seed sample data (`Romania 2026` with 3 leave days):
+
+```bash
+npm --prefix server run db:migrate
+npm --prefix server run db:generate
+npm --prefix server run db:seed
+```
+
+### 5. Run the Application
+
+Starts both the Express API (`http://localhost:3001`) and the Vite dev server (`http://localhost:5173`):
+
+```bash
+npm run dev
+```
+
+## Available Scripts
+
+Run from the repository root:
+
+- `npm run dev` — starts backend and frontend concurrently
+- `npm run build` — creates a production build of the React client
+- `npm test` — applies migrations to `TEST_DATABASE_URL` and runs backend integration tests
+- `npm run install:all` — installs dependencies in root, `client/`, and `server/`
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Checks Express server and PostgreSQL connectivity |
+| `GET` | `/api/countries` | Returns supported countries from Nager.Date |
+| `GET` | `/api/holidays?country=RO&year=2026` | Returns public holidays (PostgreSQL cache + Nager.Date fallback; supports `refresh=true`) |
+| `GET` | `/api/plans` | Lists saved plans (`country`, `year`, `search`, `sortBy`, `sortOrder`, `page`, `limit`) |
+| `POST` | `/api/plans` | Creates a new holiday plan |
+| `GET` | `/api/plans/:planId` | Fetches a plan together with its leave days |
+| `PATCH` | `/api/plans/:planId` | Updates a plan's title and/or notes |
+| `DELETE` | `/api/plans/:planId` | Deletes a plan and cascades its leave days |
+| `GET` | `/api/plans/:planId/leave-days` | Lists leave days for a plan (`month`, `search`) |
+| `POST` | `/api/plans/:planId/leave-days` | Adds a leave day to a plan |
+| `PATCH` | `/api/plans/:planId/leave-days/:leaveDayId` | Updates a leave day's date and/or note |
+| `DELETE` | `/api/plans/:planId/leave-days/:leaveDayId` | Deletes a leave day |
+
+## Documentation
+
+The project plan, UI mockups, and notes on changes made during development are in [`docs/plan.md`](./docs/plan.md).

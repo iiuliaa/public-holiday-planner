@@ -72,14 +72,13 @@
 ### UI Mockups (Canva)
 
 #### Planner Page (`/`)
-![Public Holiday Planner Mockup](./design/planner-page.png)
+![Public Holiday Planner Mockup](./design/Planner%20page.png)
 
 #### My Leave Page (`/leave`)
-![My Leave Mockup](./design/leave-page.png)
+![My Leave Mockup](./design/Leave%20Page.png)
 
 #### Long Breaks Page (`/breaks`)
-![Long Breaks Mockup](./design/breaks-page.png)
-
+![Long Breaks Mockup](./design/Breaks%20Page.png)
 
 ## 8. Accessibility Plan
 - Semantic landmarks (`<header>`, `<nav>`, `<main>`).
@@ -175,18 +174,19 @@ Calendar dates (`date`) will use the PostgreSQL `DATE` type instead of timestamp
 
 ### 3. API Endpoints
 
-All endpoints return JSON. Errors will use a consistent format (`{ error: { message, details? } }`).
+All endpoints return JSON. Errors use a consistent format (`{ error: { message, details? } }`).
 
 | Method | Endpoint | Input | Success | Errors |
 | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | - | `200` server and DB status | `500` |
 | `GET` | `/api/countries` | - | `200` list of countries | `502`, `500` |
 | `GET` | `/api/holidays` | query: `country`, `year`, optional `refresh` | `200` holidays list + source (`cache` / `api`) | `400`, `404`, `502`, `500` |
-| `GET` | `/api/plans` | query: `country`, `year`, `search`, `sortBy`, `order`, `page`, `limit` | `200` paginated plans list | `400`, `500` |
+| `GET` | `/api/plans` | query: `country`, `year`, `search`, `sortBy`, `sortOrder`, `page`, `limit` | `200` paginated plans list | `400`, `500` |
 | `POST` | `/api/plans` | body: `title`, `countryCode`, `year`, `notes?` | `201` created plan | `400`, `409`, `500` |
 | `GET` | `/api/plans/:planId` | path: `planId` | `200` plan with its leave days | `400`, `404`, `500` |
 | `PATCH` | `/api/plans/:planId` | path: `planId`, body: `title?`, `notes?` | `200` updated plan | `400`, `404`, `409`, `500` |
 | `DELETE` | `/api/plans/:planId` | path: `planId` | `204` | `400`, `404`, `500` |
-| `GET` | `/api/plans/:planId/leave-days` | path: `planId`, query: `month?`, `search?`, `order?` | `200` leave days list | `400`, `404`, `500` |
+| `GET` | `/api/plans/:planId/leave-days` | path: `planId`, query: `month?`, `search?` | `200` leave days list | `400`, `404`, `500` |
 | `POST` | `/api/plans/:planId/leave-days` | path: `planId`, body: `date`, `note?` | `201` created leave day | `400`, `404`, `409`, `500` |
 | `PATCH` | `/api/plans/:planId/leave-days/:leaveDayId` | path: `planId`, `leaveDayId`, body: `date?`, `note?` | `200` updated leave day | `400`, `404`, `409`, `500` |
 | `DELETE` | `/api/plans/:planId/leave-days/:leaveDayId` | path: `planId`, `leaveDayId` | `204` | `400`, `404`, `500` |
@@ -234,3 +234,12 @@ Planned backend tests:
 - Error responses: `400` on bad input, `404` on missing ID, `409` on duplicate leave date.
 - Filtering and pagination on `GET /api/plans`.
 - Holiday fetch with mocked Nager.Date responses (both normal response and provider error).
+
+---
+
+### 8. Final Implementation Notes
+
+- Added a `GET /api/health` endpoint to check Express and PostgreSQL connectivity directly.
+- Used `sortOrder` for sorting on `GET /api/plans` and kept `GET /api/plans/:planId/leave-days` ordered chronologically by date.
+- On `/leave`, adding a leave day for a country/year without an existing plan automatically creates a default plan so the user does not have to create one manually first.
+- Tested the backend with 10 integration tests via `npm test` against `course_project_test` (all passing) and checked that `npm run build` finishes without errors.

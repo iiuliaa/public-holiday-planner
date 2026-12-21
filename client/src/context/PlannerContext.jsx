@@ -112,9 +112,6 @@ export function PlannerProvider({ children }) {
   // 3. Încarcă zilele de concediu pentru planul activ
   useEffect(() => {
     if (!activePlanId) {
-      setLeaveDays([]);
-      setLeaveDaysLoading(false);
-      setLeaveDaysError(null);
       return undefined;
     }
 
@@ -158,6 +155,9 @@ export function PlannerProvider({ children }) {
       const selected = plans.find((p) => p.id === Number(planId));
       if (!selected) {
         setActivePlanId(null);
+        setLeaveDays([]);
+        setLeaveDaysLoading(false);
+        setLeaveDaysError(null);
         return;
       }
 
@@ -183,7 +183,14 @@ export function PlannerProvider({ children }) {
         const matchingPlan = plans.find(
           (p) => p.countryCode === nextCountry && p.year === year
         );
-        setActivePlanId(matchingPlan ? matchingPlan.id : null);
+        if (matchingPlan) {
+          setActivePlanId(matchingPlan.id);
+        } else {
+          setActivePlanId(null);
+          setLeaveDays([]);
+          setLeaveDaysLoading(false);
+          setLeaveDaysError(null);
+        }
       }
     },
     [countryCode, year, activePlan, plans]
@@ -203,39 +210,49 @@ export function PlannerProvider({ children }) {
         const matchingPlan = plans.find(
           (p) => p.countryCode === countryCode && p.year === nextYear
         );
-        setActivePlanId(matchingPlan ? matchingPlan.id : null);
+        if (matchingPlan) {
+          setActivePlanId(matchingPlan.id);
+        } else {
+          setActivePlanId(null);
+          setLeaveDays([]);
+          setLeaveDaysLoading(false);
+          setLeaveDaysError(null);
+        }
       }
     },
     [countryCode, year, activePlan, plans]
   );
 
-  const createPlan = useCallback(async ({ title, countryCode: code, year: planYear, notes }) => {
-    setSaving(true);
-    setPlansError(null);
+  const createPlan = useCallback(
+    async ({ title, countryCode: code, year: planYear, notes }) => {
+      setSaving(true);
+      setPlansError(null);
 
-    try {
-      const created = await createPlanApi({
-        title,
-        countryCode: code,
-        year: Number(planYear),
-        notes,
-      });
+      try {
+        const created = await createPlanApi({
+          title,
+          countryCode: code,
+          year: Number(planYear),
+          notes,
+        });
 
-      setPlans((prev) => [created, ...prev]);
-      setActivePlanId(created.id);
-      setCountryCodeState(created.countryCode);
-      setYearState(created.year);
-      setLeaveDays([]);
+        setPlans((prev) => [created, ...prev]);
+        setActivePlanId(created.id);
+        setCountryCodeState(created.countryCode);
+        setYearState(created.year);
+        setLeaveDays([]);
 
-      return { ok: true, plan: created };
-    } catch (err) {
-      const message = err.message || 'Could not create plan.';
-      setPlansError(message);
-      return { ok: false, error: message };
-    } finally {
-      setSaving(false);
-    }
-  }, []);
+        return { ok: true, plan: created };
+      } catch (err) {
+        const message = err.message || 'Could not create plan.';
+        setPlansError(message);
+        return { ok: false, error: message };
+      } finally {
+        setSaving(false);
+      }
+    },
+    []
+  );
 
   const updatePlan = useCallback(async (planId, updates) => {
     setSaving(true);
@@ -274,6 +291,8 @@ export function PlannerProvider({ children }) {
           } else {
             setActivePlanId(null);
             setLeaveDays([]);
+            setLeaveDaysLoading(false);
+            setLeaveDaysError(null);
           }
         }
 
@@ -405,9 +424,9 @@ export function PlannerProvider({ children }) {
           prev.map((p) =>
             p.id === activePlanId
               ? {
-                  ...p,
-                  leaveDayCount: Math.max(0, (p.leaveDayCount ?? 1) - 1),
-                }
+                ...p,
+                leaveDayCount: Math.max(0, (p.leaveDayCount ?? 1) - 1),
+              }
               : p
           )
         );
@@ -501,6 +520,7 @@ export function PlannerProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePlanner() {
   const context = useContext(PlannerContext);
   if (!context) {
